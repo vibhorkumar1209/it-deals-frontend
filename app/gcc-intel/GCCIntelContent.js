@@ -619,7 +619,11 @@ export function GCCIntelContent() {
   const [results, setResults]               = useState([]);
   const [noGccNotices, setNoGccNotices]     = useState([]); // [{company_name, reasoning}] — verified "no GCC here" results
   const [currentHistId, setCurrentHistId]   = useState(null);
-  useRestore("gcc_intelligence", e => { setResults(e.results || []); setCurrentHistId(e.id); setStatus("done"); setProgress(`Report from ${new Date(e.date).toLocaleString()}`); });
+  useRestore("gcc_intelligence", e => {
+    // Table 2/3 made through the API travel inside the report; file them where Deep Profile looks.
+    for (const p of Object.values(e.deepProfiles || {})) for (const k of ["table2", "table3"])
+      if (p[k] && p.company) saveProfileTable(p.company, p.location, k, p[k]);
+    setResults(e.results || []); setCurrentHistId(e.id); setStatus("done"); setProgress(`Report from ${new Date(e.date).toLocaleString()}`); });
   const readerRef = useRef(null);
 
   // ── Deep Profile (Table 2 & 3) state ───────────────────────────────────────
